@@ -15,11 +15,11 @@ const slides = [
     position: 'center 58%',
   },
   {
-    src: '/images/abertura/grego-na-sede.webp',
-    fullSrc: '/images/aulas/presencial/biblioteca-em-aula.jpeg',
+    src: '/images/aulas/presencial/professora-em-aula.webp',
+    fullSrc: '/images/aulas/presencial/professora-em-aula.jpeg',
     label: 'Grego Moderno • aprender e conviver',
-    alt: 'Alunos com material de estudo durante uma aula presencial de grego na Coletividade',
-    position: 'center 60%',
+    alt: 'Professora explicando a matéria diante da lousa durante uma aula de Grego Moderno na Coletividade',
+    position: 'center 47%',
   },
   {
     src: '/images/abertura/pedilea-comunidade.webp',

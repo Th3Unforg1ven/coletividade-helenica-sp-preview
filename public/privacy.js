@@ -1,7 +1,7 @@
 /* Public GA4 measurement ID. Loaded only after analytics consent. */
 ;(() => {
   const officialDomain = ['helenica.com.br', 'www.helenica.com.br'].includes(location.hostname)
-  const GA_ID = officialDomain ? 'G-VL6E48HX1L' : 'G-S3G9EFPZRN'
+  const GA_ID = 'G-VL6E48HX1L'
   const KEY = 'chsp-privacy-v1'
   const MAX_AGE = 180 * 86400000
   const scriptUrl = document.currentScript.src
@@ -26,6 +26,31 @@
     window.dataLayer = window.dataLayer || []
     window.dataLayer.push(arguments)
   }
+  function trackAction(event) {
+    if (!choice?.analytics) return
+    const link = event.target.closest?.('a[href]')
+    if (!link) return
+    const { hostname, pathname, origin } = new URL(link.href, location.href)
+    const page = location.pathname.replace(/\/$/, '')
+    const course = page.match(/^\/cursos\/([a-z0-9-]+)$/)?.[1]
+    const send = (name, params = {}) =>
+      tag('event', name, { page_location: location.origin + location.pathname, ...params })
+
+    if (origin === location.origin) {
+      if (pathname === '/documentos/ficha-de-associacao-chsp.pdf') send('download_ficha')
+      return
+    }
+    const host = hostname.replace(/^www\./, '')
+    if (['wa.link', 'wa.me', 'api.whatsapp.com'].includes(host)) {
+      send('clique_whatsapp')
+      if (course && link.closest('main')) send('interesse_curso', { curso: course })
+      if (page === '/participe' && host === 'wa.me') send('interesse_associacao')
+    } else if (['instagram.com', 'facebook.com'].includes(host)) {
+      send('clique_rede_social', { rede: host.split('.')[0] })
+    } else if (host === 'google.com' && pathname.startsWith('/maps/dir/')) {
+      send('como_chegar')
+    }
+  }
   function sync() {
     const footer =
       document.querySelector('footer [data-privacy-controls]') || document.querySelector('footer')
@@ -45,9 +70,10 @@
       notice.hidden = !!choice?.external
       frame.hidden = !choice?.external
     })
-    if (!choice?.analytics || !/^G-[A-Z0-9]+$/.test(GA_ID)) return
+    if (!officialDomain || !choice?.analytics) return
     if (!loaded) {
       loaded = true
+      document.addEventListener('click', trackAction, true)
       window['ga-disable-' + GA_ID] = false
       tag('consent', 'default', {
         analytics_storage: 'granted',
@@ -66,9 +92,8 @@
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID
       document.head.append(script)
     }
-    const path = location.hash.startsWith('#/')
-      ? base + location.hash.slice(2).split(/[?#]/)[0]
-      : location.pathname
+    // No fluxo oficial, manter desativada a medição automática via histórico.
+    const path = location.pathname.replace(/\/$/, '') || '/'
     if (path !== lastPath) {
       lastPath = path
       tag('event', 'page_view', {

@@ -4,7 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 
 import { Breadcrumbs, ContentHero } from '../components/ContentLayout.jsx'
 import { LegacyHtml, PageNavigation } from '../components/ArchiveLayout.jsx'
-import { stripHtml, extractLegacySection } from '../legacy-content.js'
+import { stripHtml } from '../legacy-content.js'
 import { pageBySlug } from '../content/site-data.js'
 import NotFound from './NotFound.jsx'
 import ResponsiveImage from '../ResponsiveImage.jsx'
@@ -13,6 +13,8 @@ import InstitutionHistory from '../components/InstitutionHistory.jsx'
 import { institutionPrinciples } from '../content/institution-principles.js'
 import GreeceRelationship from '../components/GreeceRelationship.jsx'
 import { greeceRelationship } from '../content/greece-relationship.js'
+import { councillors, executiveBoard, fiscalCouncil } from '../content/governance.js'
+
 const institutionVisuals = {
   'sobre-a-chsp': [
     '/images/contato-sede-original.webp',
@@ -218,23 +220,45 @@ function InstitutionSectionPage({ title, introduction, image, html, children }) 
   )
 }
 
-function GovernanceLinks() {
-  const links = [
+function GovernanceSection({ id, title, children }) {
+  return (
+    <section className="institution-chapter" aria-labelledby={id}>
+      <div className="wp-content">
+        <h2 id={id}>{title}</h2>
+        <ul>{children}</ul>
+      </div>
+    </section>
+  )
+}
+
+function GovernanceLinks({ includeHistory = false }) {
+  const history = [
     ['Conselheiros eleitos de 2020 a 2024', '#conselheiros-2020-2024'],
     ['Conselheiros eleitos de 2022 a 2026', '#conselheiros-2022-2026'],
-    ['Conselheiros vitalícios', '#conselheiros-vitalicios'],
     ['Ex-presidentes da Diretoria Executiva', '#ex-presidentes-diretoria'],
     ['Ex-presidentes do Conselho Deliberativo', '#ex-presidentes-conselho'],
   ]
   return (
-    <nav className="governance-links" aria-label="Registros de conselheiros e ex-presidentes">
-      <p className="content-kicker">Consulte os registros</p>
-      {links.map(([label, hash]) => (
-        <Link key={hash} to={`/coletividade/lista-de-conselheiros${hash}`}>
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <>
+      <nav className="governance-links" aria-label="Conselheiros em exercício">
+        <p className="content-kicker">Conselheiros em exercício</p>
+        {councillors.map(({ id, title }) => (
+          <Link key={id} to={`/coletividade/lista-de-conselheiros#${id}`}>
+            {title}
+          </Link>
+        ))}
+      </nav>
+      {includeHistory && (
+        <nav className="governance-links" aria-label="Arquivo histórico">
+          <p className="content-kicker">Mandatos anteriores e ex-presidentes</p>
+          {history.map(([label, hash]) => (
+            <Link key={hash} to={`/coletividade/lista-de-conselheiros${hash}`}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </>
   )
 }
 
@@ -243,7 +267,6 @@ export function InstitutionPage() {
   if (!institutionSlugs.includes(slug)) return <NotFound />
   if (slug === 'sobre-a-chsp') return <Navigate replace to="/coletividade" />
   if (slug === 'conselheiros') return <Navigate replace to="/coletividade/lista-de-conselheiros" />
-  const source = pageBySlug['sobre-a-chsp']
   if (slug === 'nossa-historia')
     return (
       <InstitutionSectionPage
@@ -266,14 +289,20 @@ export function InstitutionPage() {
     return (
       <InstitutionSectionPage
         title="Diretoria e conselhos"
-        introduction="Conheça a estrutura administrativa publicada pela Coletividade e acesse os registros de quem ajudou a conduzir a instituição."
-        html={extractLegacySection(
-          source.content,
-          /^diretoria executiva$/i,
-          /^Conselheiros de 2020 a 2024$/i,
-          true,
-        )}
+        introduction="Conheça a Diretoria Executiva e o Conselho Fiscal do biênio 2026 a 2028, em exercício desde dezembro de 2026."
       >
+        <GovernanceSection id="diretoria-executiva" title="Diretoria Executiva">
+          {executiveBoard.map(([role, name]) => (
+            <li key={role}>
+              <strong>{role}</strong> · {name}
+            </li>
+          ))}
+        </GovernanceSection>
+        <GovernanceSection id="conselho-fiscal" title="Conselho Fiscal">
+          {fiscalCouncil.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </GovernanceSection>
         <GovernanceLinks />
       </InstitutionSectionPage>
     )
@@ -281,6 +310,7 @@ export function InstitutionPage() {
     const page = pageBySlug['lista-de-conselheiros']
     // Apply the confirmed corrections to the public list while retaining the imported record.
     const html = page.content
+      .replace(/<h2>Conselheiros Vitalícios[\s\S]*?(?=<h2>Ex)/i, '')
       .replace('Thomas Sarantopoulos (1979', 'Thomas Sarantakos (1979')
       .replace(
         /(Stayros Kyriopoulos \(2021 – 2022\)\s*<\/li>)/,
@@ -294,10 +324,18 @@ export function InstitutionPage() {
     return (
       <InstitutionSectionPage
         title="Conselheiros e ex-presidentes"
-        introduction="Registros das pessoas que integraram os conselhos e presidiram os órgãos da Coletividade Helênica de São Paulo."
+        introduction="Consulte a composição do Conselho Deliberativo a partir de dezembro de 2026 e os registros de mandatos anteriores."
         html={html}
       >
-        <GovernanceLinks />
+        <GovernanceLinks includeHistory />
+        {councillors.map(({ id, title, names }) => (
+          <GovernanceSection key={id} id={id} title={title}>
+            {names.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </GovernanceSection>
+        ))}
+        <h2>Mandatos anteriores e ex-presidentes</h2>
       </InstitutionSectionPage>
     )
   }

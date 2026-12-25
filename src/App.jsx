@@ -70,9 +70,11 @@ function shouldShowIntroCover() {
 
 const trustGallery = [
   {
-    src: '/images/aulas/presencial/biblioteca-em-aula.webp',
+    src: '/images/aulas/presencial/professora-em-aula.webp',
+    fullSrc: '/images/aulas/presencial/professora-em-aula.jpeg',
+    alt: 'Professora explicando a matéria diante da lousa em uma aula de Grego Moderno na Coletividade',
     label: 'Grego na nossa sede',
-    copy: 'Aprendizado e convivência em uma aula presencial.',
+    copy: 'Aprendizado e convivência em aulas presenciais e online.',
   },
   {
     src: '/images/evento-comunidade-original.webp',
@@ -512,7 +514,8 @@ function HomePage() {
               <figure className={`trust__item trust__item--${index + 1}`} key={item.src}>
                 <GalleryImage
                   src={item.src}
-                  alt={`${item.label} na Coletividade Helênica de São Paulo`}
+                  fullSrc={item.fullSrc}
+                  alt={item.alt || `${item.label} na Coletividade Helênica de São Paulo`}
                   loading="lazy"
                   decoding="async"
                 />

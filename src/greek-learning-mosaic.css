@@ -7,8 +7,7 @@
   z-index: 2;
   pointer-events: none;
 }
-.greek-learning-frame > svg,
-.greek-learning-frame > span {
+.greek-learning-frame > svg {
   z-index: 3;
 }
 .greek-learning-mosaic {
@@ -17,7 +16,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  grid-template-areas: 'p0 s0 p1 s1' 's2 p2 s3 p3' 'p4 s4 p5 s5';
+  grid-template-areas: 'p0 s0 p1 s1' 's2 p2 s3 p3' 'p4 s4 s6 s5';
   gap: 0;
   background: transparent;
   z-index: 0;

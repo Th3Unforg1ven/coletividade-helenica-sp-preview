@@ -1,4 +1,5 @@
 import test from 'node:test'
+import './test-privacy.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { parseHTML } from 'linkedom'
@@ -6,6 +7,27 @@ import { prerenderRoutes, redirects } from './prerender-routes.mjs'
 import { editorialArticles, newArticles } from '../src/content/editorial-articles.js'
 const archive = JSON.parse(fs.readFileSync('src/content/site-content.json', 'utf8'))
 const known = new Set([...archive.posts, ...editorialArticles].map((p) => p.slug))
+
+test('Fallback metadata uses the deployment origin and base path', () => {
+  const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/')
+  const origin = process.env.SITE_ORIGIN || 'https://th3unforg1ven.github.io'
+  const { document } = parseHTML(fs.readFileSync('dist/404.html', 'utf8'))
+  assert.equal(document.querySelector('meta[name="robots"]').content, 'noindex')
+  assert.equal(
+    document.querySelector('meta[property="og:url"]').content,
+    new URL(`${base}404.html`, origin).href,
+  )
+  for (const selector of [
+    'meta[property="og:image"]',
+    'meta[property="og:image:secure_url"]',
+    'meta[name="twitter:image"]',
+  ]) {
+    assert.equal(
+      document.querySelector(selector).content,
+      new URL(`${base}images/chsp-social-preview-seal-v6.png`, origin).href,
+    )
+  }
+})
 
 test('Every internal link has a published page, redirect or downloadable file', () => {
   const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/')

@@ -670,7 +670,7 @@ h2 {
   transition: transform 0.7s ease;
 }
 .trust__item--1 img {
-  object-position: center;
+  object-position: center 46%;
 }
 .trust__item--3 img {
   object-position: center 36%;

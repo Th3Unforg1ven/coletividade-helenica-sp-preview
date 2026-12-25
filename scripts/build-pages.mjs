@@ -116,12 +116,28 @@ for (const [route, destination] of Object.entries(redirects)) {
     `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${url}"><link rel="canonical" href="${siteUrl(destination)}"><title>Coletividade Helênica de São Paulo</title></head><body><a href="${url}">Ir para a página atual</a></body></html>`,
   )
 }
+const { document: fallbackDocument } = parseHTML(shell)
+const fallbackRobots = fallbackDocument.createElement('meta')
+fallbackRobots.name = 'robots'
+fallbackRobots.content = 'noindex'
+fallbackDocument.head.append(fallbackRobots)
+fallbackDocument.querySelector('meta[property="og:url"]').content = new URL(
+  asset('404.html'),
+  origin,
+).href
+for (const selector of [
+  'meta[property="og:image"]',
+  'meta[property="og:image:secure_url"]',
+  'meta[name="twitter:image"]',
+]) {
+  fallbackDocument.querySelector(selector).content = new URL(
+    asset('images/chsp-social-preview-seal-v6.png'),
+    origin,
+  ).href
+}
 await fs.writeFile(
   'dist/404.html',
-  shell.replace(
-    '<meta name="description"',
-    '<meta name="robots" content="noindex"><meta name="description"',
-  ),
+  '<!doctype html>\n' + fallbackDocument.documentElement.outerHTML,
 )
 const urls = [...new Set(['/', ...prerenderRoutes])].filter((route) => route !== '/arquivo')
 await fs.writeFile(
