@@ -223,7 +223,7 @@ test('Every public page has complete HTML, a canonical URL and specific sharing 
       const source = node.getAttribute('src') || node.getAttribute('href')
       if (!source?.startsWith(base)) continue
       assert.ok(
-        fs.existsSync(`dist/${decodeURIComponent(source.slice(base.length))}`),
+        fs.existsSync(`dist/${decodeURIComponent(new URL(source, origin).pathname.slice(base.length))}`),
         `${route}: ${source}`,
       )
     }

@@ -124,8 +124,8 @@
   const banner = document.createElement('section')
   banner.className = 'privacy-banner'
   banner.setAttribute('aria-label', 'Aviso de cookies')
-  banner.innerHTML = `<p><strong>Usamos cookies para o funcionamento do site.</strong> Estatísticas de acesso e conteúdos externos só são ativados se você autorizar nas preferências do rodapé. Saiba mais na <a href="${base}privacidade/">Política de privacidade</a>.</p><button type="button">Continuar e fechar</button>`
-  banner.querySelector('button').onclick = () => save('reject')
+  banner.innerHTML = `<p><strong>Usamos cookies para o funcionamento do site.</strong> Ao aceitar, você permite estatísticas de acesso e conteúdos externos, como mapas e vídeos. Você pode rever sua escolha no rodapé. Saiba mais na <a href="${base}privacidade/">Política de privacidade</a>.</p><button type="button">Aceitar todos</button>`
+  banner.querySelector('button').onclick = () => save('all')
   let returnFocus
   function closePanel() {
     panel.close()
