@@ -30,11 +30,20 @@
     if (!choice?.analytics) return
     const link = event.target.closest?.('a[href]')
     if (!link) return
-    const { hostname, pathname, origin } = new URL(link.href, location.href)
+    const { hostname, pathname, origin, protocol } = new URL(link.href, location.href)
     const page = location.pathname.replace(/\/$/, '')
     const course = page.match(/^\/cursos\/([a-z0-9-]+)$/)?.[1]
     const send = (name, params = {}) =>
-      tag('event', name, { page_location: location.origin + location.pathname, ...params })
+      tag('event', name, {
+        send_to: GA_ID,
+        page_location: location.origin + location.pathname,
+        ...params,
+      })
+
+    if (protocol === 'tel:' || protocol === 'mailto:') {
+      send(protocol === 'tel:' ? 'clique_telefone' : 'clique_email')
+      return
+    }
 
     if (origin === location.origin) {
       if (pathname === '/documentos/ficha-de-associacao-chsp.pdf') send('download_ficha')
@@ -97,6 +106,7 @@
     if (path !== lastPath) {
       lastPath = path
       tag('event', 'page_view', {
+        send_to: GA_ID,
         page_location: location.origin + path,
         page_title: document.title,
       })

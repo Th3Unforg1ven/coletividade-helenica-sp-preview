@@ -74,6 +74,8 @@ test('Cliques não enviam telefone, mensagem ou URL de destino e param após rev
   click(siteContact.instagram)
   click(siteContact.facebook)
   click(siteContact.directions)
+  click(siteContact.phoneHref)
+  click(siteContact.emailHref)
   document.querySelector('[data-action=reject]').click()
   click(siteContact.whatsapp)
   const actions = events().filter((e) => e[1] !== 'page_view')
@@ -89,6 +91,8 @@ test('Cliques não enviam telefone, mensagem ou URL de destino e param após rev
       'clique_rede_social',
       'clique_rede_social',
       'como_chegar',
+      'clique_telefone',
+      'clique_email',
     ],
   )
   assert.equal(actions[1][2].curso, 'grego-moderno')
